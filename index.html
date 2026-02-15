@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Underground Donut Bet</title>
+
+<style>
+:root{
+  --bg:#0b0f1a;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --accent:#f59e0b;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui, sans-serif;
+  color:var(--text);
+  background:linear-gradient(135deg,#070a12,#111827,#070a12);
+  background-size:200% 200%;
+  animation:bg 12s ease infinite;
+}
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+header{
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  backdrop-filter:blur(10px);
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:var(--accent);
+  color:#000;
+  font-weight:bold;
+}
+
+.card{
+  background:rgba(255,255,255,.05);
+  padding:20px;
+  margin:20px;
+  border-radius:12px;
+}
+
+input,select{
+  padding:8px;
+  margin-top:5px;
+  border-radius:6px;
+  border:none;
+}
+
+.tabs button{
+  background:#222;
+  color:#fff;
+  margin-right:5px;
+}
+.tabcontent{display:none}
+.tabcontent.active{display:block}
+
+.pill{
+  display:inline-block;
+  padding:5px 10px;
+  background:#222;
+  border-radius:20px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🍩 Underground Donut Bet</h2>
+  <div>
+    <span id="balance">$0</span>
+    <a href="https://discord.gg/hugP86haqm" target="_blank">
+      <button>Join Discord</button>
+    </a>
+  </div>
+</header>
+
+<div class="card">
+  <h3>Wallet</h3>
+  <p>Deposits & withdrawals are manual (instant to 1 hour).</p>
+
+  <h4>Deposit</h4>
+  <p>Use: <strong>/pay .dollaman7583 &lt;amount&gt;</strong></p>
+  <input id="depositAmount" type="number" placeholder="Amount">
+  <button onclick="requestDeposit()">Submit</button>
+
+  <h4>Withdraw</h4>
+  <input id="withdrawAmount" type="number" placeholder="Amount">
+  <button onclick="requestWithdraw()">Submit</button>
+</div>
+
+<div class="card tabs">
+  <button onclick="openTab('coin')">Coin Flip</button>
+  <button onclick="openTab('blackjack')">Blackjack</button>
+</div>
+
+<div id="coin" class="card tabcontent active">
+  <h3>Coin Flip</h3>
+  <input id="coinBet" type="number" value="50">
+  <select id="coinPick">
+    <option value="heads">Heads</option>
+    <option value="tails">Tails</option>
+  </select>
+  <button onclick="flipCoin()">Flip</button>
+  <div id="coinResult" class="pill"></div>
+</div>
+
+<div id="blackjack" class="card tabcontent">
+  <h3>Blackjack (Simplified)</h3>
+  <input id="bjBet" type="number" value="50">
+  <button onclick="playBJ()">Play</button>
+  <div id="bjResult" class="pill"></div>
+</div>
+
+<div class="card">
+  <h3>Admin Panel</h3>
+  <input id="adminPin" type="password" placeholder="PIN">
+  <button onclick="unlockAdmin()">Unlock</button>
+  <div id="adminArea" style="display:none">
+    <p>Total Bets: <span id="totalBets">0</span></p>
+    <p>Total Wagered: <span id="totalWagered">$0</span></p>
+    <p>Total Wins: <span id="totalWins">0</span></p>
+  </div>
+</div>
+
+<script>
+let balance=1000
+let stats={bets:0,wagered:0,wins:0}
+const ADMIN_PIN="1871"
+
+function updateBalance(){
+  document.getElementById("balance").innerText="$"+balance
+}
+
+function requestDeposit(){
+  alert("Deposit request submitted. Manual approval required.")
+}
+
+function requestWithdraw(){
+  alert("Withdrawal request submitted. Manual approval required.")
+}
+
+function openTab(id){
+  document.querySelectorAll(".tabcontent").forEach(t=>t.classList.remove("active"))
+  document.getElementById(id).classList.add("active")
+}
+
+function flipCoin(){
+  const bet=parseInt(document.getElementById("coinBet").value)
+  const pick=document.getElementById("coinPick").value
+  if(balance<bet){alert("Insufficient balance");return}
+  balance-=bet
+  const flip=Math.random()<0.5?"heads":"tails"
+  let resultText="Result: "+flip.toUpperCase()
+  stats.bets++
+  stats.wagered+=bet
+  if(pick===flip){
+    balance+=bet*2
+    stats.wins++
+    resultText+=" — You Won!"
+  }else{
+    resultText+=" — You Lost"
+  }
+  document.getElementById("coinResult").innerText=resultText
+  updateStats()
+  updateBalance()
+}
+
+function playBJ(){
+  const bet=parseInt(document.getElementById("bjBet").value)
+  if(balance<bet){alert("Insufficient balance");return}
+  balance-=bet
+  stats.bets++
+  stats.wagered+=bet
+  const win=Math.random()<0.48
+  if(win){
+    balance+=bet*2
+    stats.wins++
+    document.getElementById("bjResult").innerText="You Won!"
+  }else{
+    document.getElementById("bjResult").innerText="Dealer Wins"
+  }
+  updateStats()
+  updateBalance()
+}
+
+function unlockAdmin(){
+  if(document.getElementById("adminPin").value===ADMIN_PIN){
+    document.getElementById("adminArea").style.display="block"
+  }else{
+    alert("Incorrect PIN")
+  }
+}
+
+function updateStats(){
+  document.getElementById("totalBets").innerText=stats.bets
+  document.getElementById("totalWagered").innerText="$"+stats.wagered
+  document.getElementById("totalWins").innerText=stats.wins
+}
+
+updateBalance()
+</script>
+
+</body>
+</html>
